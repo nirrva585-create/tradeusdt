@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy USDT (TRC20) Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #f1f5f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background-color: #1e293b !important;
+            border-bottom: 1px solid #334155;
+        }
+        .card-crypto {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+        .btn-crypto {
+            background: #10b981;
+            color: white;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .btn-crypto:hover {
+            background: #059669;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .input-group-text {
+            background-color: #334155;
+            border-color: #475569;
+            color: #10b981;
+            font-weight: bold;
+        }
+        .form-control {
+            background-color: #0f172a;
+            border-color: #475569;
+            color: #f1f5f9;
+            padding: 12px;
+        }
+        .form-control:focus {
+            background-color: #0f172a;
+            color: #f1f5f9;
+            border-color: #10b981;
+            box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.25);
+        }
+        .modal-content {
+            background-color: #1e293b;
+            color: #f1f5f9;
+            border: 1px solid #475569;
+        }
+        .modal-header {
+            border-bottom: 1px solid #334155;
+        }
+        .modal-footer {
+            border-top: 1px solid #334155;
+        }
+        .address-box {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            border: 1px dashed #64748b;
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: #38bdf8;
+            cursor: pointer;
+        }
+        .timer {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #f43f5e;
+            text-shadow: 0 0 10px rgba(244, 63, 94, 0.3);
+        }
+        .qr-wrapper {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        .text-success-custom {
+            color: #10b981 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-success-custom" href="#">
+                <i class="fa-solid fa-coins me-2"></i>CryptoSwap
+            </a>
+            <div class="d-flex">
+                <span class="badge bg-secondary p-2"><i class="fa-solid fa-user me-2"></i>Dashboard</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="card-crypto p-4 p-md-5">
+                    <h3 class="text-center mb-4"><i class="fa-solid fa-wallet text-success-custom me-2"></i>Buy USDT (TRC20)</h3>
+                    
+                    <div class="alert alert-info bg-opacity-10 border-info text-info rounded-3" role="alert">
+                        <i class="fa-solid fa-circle-info me-2"></i> Current Rate: <strong>1000 USDT = 25 TRX</strong>
+                    </div>
+
+                    <form id="buyForm" onsubmit="processBuy(event)">
+                        <!-- You Pay (USDT) -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Amount to Buy (USDT)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa-solid fa-dollar-sign"></i></span>
+                                <input type="number" class="form-control" id="usdtAmount" min="1000" max="50000" step="1" value="1000" oninput="calculateTrx()" required>
+                                <span class="input-group-text">USDT</span>
+                            </div>
+                            <small class="text-muted d-block mt-1">Min: 1,000 | Max: 50,000</small>
+                            <small id="errorMsg" class="text-danger d-none"></small>
+                        </div>
+
+                        <!-- You Pay (TRX) -->
+                        <div class="mb-4">
+                            <label class="form-label text-muted">You will pay (TRX)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa-brands fa-ethereum text-danger"></i></span>
+                                <input type="text" class="form-control bg-dark border-secondary" id="trxAmount" value="25.00" readonly>
+                                <span class="input-group-text">TRX</span>
+                            </div>
+                        </div>
+
+                        <!-- Summary -->
+                        <div class="d-flex justify-content-between mb-4 border-top border-secondary pt-3">
+                            <span class="text-muted">Network Fee</span>
+                            <span class="fw-bold text-success-custom">Free</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-crypto w-100" id="buyBtn">
+                            <i class="fa-solid fa-bolt me-2"></i>Proceed to Payment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" data-bs-backdrop="static" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="paymentModalLabel"><i class="fa-solid fa-qrcode text-success-custom me-2"></i>Complete Payment</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" onclick="resetTimer()"></button>
+                </div>
+                
+                <div class="modal-body text-center py-4" id="payment-view">
+                    <p class="mb-1 text-muted">Please send exactly:</p>
+                    <h2 class="text-warning mb-4"><span id="finalTrxAmount">25.00</span> TRX</h2>
+
+                    <!-- QR Code (Generated via public API for mockup) -->
+                    <div class="qr-wrapper mb-4">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=TRX:TMJCNQRMWaR7EG4jENd7xK1nkmHDSnqQaH" alt="QR Code" class="img-fluid">
+                    </div>
+
+                    <p class="mb-1 text-muted">To TRC20 Address:</p>
+                    <div class="address-box mb-4" onclick="copyAddress()" title="Click to copy">
+                        TMJCNQRMWaR7EG4jENd7xK1nkmHDSnqQaH
+                        <i class="fa-regular fa-copy ms-2 text-muted"></i>
+                    </div>
+
+                    <p class="mb-2 text-muted">Awaiting Payment...</p>
+                    <div class="timer" id="countdownTimer">15:00</div>
+                </div>
+
+                <!-- Success View (Shown after 15 mins) -->
+                <div class="modal-body text-center py-5 d-none" id="success-view">
+                    <i class="fa-solid fa-circle-check text-success-custom" style="font-size: 5rem;"></i>
+                    <h3 class="mt-4 fw-bold">Payment Received!</h3>
+                    <p class="text-muted mt-2">Payment successfully received by our server. Your USDT is being processed.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Exchange Rate Configuration
+        const RATE_PER_1000 = 25;
+        const MIN_USDT = 1000;
+        const MAX_USDT = 50000;
+        
+        let timerInterval;
+
+        // Auto Calculate Fees & Amounts
+        function calculateTrx() {
+            const usdtInput = document.getElementById('usdtAmount');
+            const trxOutput = document.getElementById('trxAmount');
+            const errorMsg = document.getElementById('errorMsg');
+            const buyBtn = document.getElementById('buyBtn');
+            
+            let usdt = parseFloat(usdtInput.value);
+            
+            if (isNaN(usdt)) usdt = 0;
+
+            // Validate Input
+            if (usdt < MIN_USDT || usdt > MAX_USDT) {
+                errorMsg.classList.remove('d-none');
+                errorMsg.innerText = `Please enter an amount between ${MIN_USDT} and ${MAX_USDT} USDT.`;
+                buyBtn.disabled = true;
+            } else {
+                errorMsg.classList.add('d-none');
+                buyBtn.disabled = false;
+            }
+
+            // Calculation logic: 1000 USDT = 25 TRX -> 1 USDT = 0.025 TRX
+            const trxRequired = (usdt / 1000) * RATE_PER_1000;
+            trxOutput.value = trxRequired.toFixed(2);
+        }
+
+        // Handle Form Submission
+        function processBuy(e) {
+            e.preventDefault();
+            
+            // Set final amount in modal
+            const finalTrx = document.getElementById('trxAmount').value;
+            document.getElementById('finalTrxAmount').innerText = finalTrx;
+            
+            // Show Modal
+            const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+            paymentModal.show();
+
+            // Start 15-minute timer
+            startTimer(15 * 60); 
+
+            // NOTE: Here is where you would traditionally use JS (fetch API) 
+            // to send the order details to your PHP/MySQL backend to create a pending order.
+        }
+
+        // Timer Logic
+        function startTimer(duration) {
+            let timer = duration, minutes, seconds;
+            const display = document.getElementById('countdownTimer');
+            
+            // Reset views
+            document.getElementById('payment-view').classList.remove('d-none');
+            document.getElementById('success-view').classList.add('d-none');
+            
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(function () {
+                minutes = parseInt(timer / 60, 10);
+                seconds = parseInt(timer % 60, 10);
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                display.textContent = minutes + ":" + seconds;
+
+                if (--timer < 0) {
+                    clearInterval(timerInterval);
+                    showSuccess();
+                }
+            }, 1000);
+        }
+
+        // Show Success View
+        function showSuccess() {
+            document.getElementById('payment-view').classList.add('d-none');
+            document.getElementById('success-view').classList.remove('d-none');
+            
+            // NOTE: In a real environment, you wouldn't just show this automatically. 
+            // You would poll your PHP backend (e.g., every 10 seconds) to check if 
+            // the FaucetPay or Tron node API actually verified the deposit.
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+        }
+
+        // Copy Address Functionality
+        function copyAddress() {
+            const address = "TMJCNQRMWaR7EG4jENd7xK1nkmHDSnqQaH";
+            navigator.clipboard.writeText(address).then(() => {
+                alert("Deposit address copied to clipboard!");
+            });
+        }
+
+        // Initialize Calculation on page load
+        window.onload = calculateTrx;
+    </script>
+</body>
+</html>
